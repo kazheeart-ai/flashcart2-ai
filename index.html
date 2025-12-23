@@ -1,0 +1,582 @@
+<!doctype html>
+<html lang="fa" dir="rtl" class="h-full">
+ <head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>چشم کارگردان</title>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="/_sdk/element_sdk.js"></script>
+  <style>
+        body {
+            box-sizing: border-box;
+        }
+        
+        @import url('https://fonts.googleapis.com/css2?family=Vazirmatn:wght@300;400;500;600;700&display=swap');
+        
+        * {
+            font-family: 'Vazirmatn', sans-serif;
+        }
+        
+        .glassmorphism {
+            background: rgba(255, 255, 255, 0.25);
+            backdrop-filter: blur(10px);
+            -webkit-backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.18);
+        }
+        
+        .gradient-bg {
+            background: linear-gradient(135deg, #883cf4 0%, #5e22b3 100%);
+        }
+        
+        .flip-card {
+            perspective: 1000px;
+            cursor: pointer;
+        }
+        
+        .flip-card-inner {
+            position: relative;
+            width: 100%;
+            height: 100%;
+            transition: transform 0.6s;
+            transform-style: preserve-3d;
+        }
+        
+        .flip-card.flipped .flip-card-inner {
+            transform: rotateY(180deg);
+        }
+        
+        .flip-card-front, .flip-card-back {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            -webkit-backface-visibility: hidden;
+            backface-visibility: hidden;
+            border-radius: 24px;
+            padding: 2rem;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+        }
+        
+        .flip-card-front {
+            color: white;
+        }
+        
+        .flip-card-back {
+            background: white;
+            transform: rotateY(180deg);
+            overflow-y: auto;
+            justify-content: flex-start;
+            align-items: flex-start;
+            text-align: right;
+        }
+        
+        .try-box {
+            background: linear-gradient(135deg, rgba(136, 60, 244, 0.1) 0%, rgba(94, 34, 179, 0.1) 100%);
+            border-right: 4px solid #883cf4;
+            padding: 1rem;
+            border-radius: 12px;
+            margin-top: 1rem;
+        }
+        
+        .quiz-option {
+            transition: all 0.3s ease;
+        }
+        
+        .quiz-option:hover {
+            transform: translateX(-5px);
+        }
+        
+        .quiz-option.correct {
+            background: linear-gradient(135deg, rgba(34, 197, 94, 0.2) 0%, rgba(22, 163, 74, 0.2) 100%);
+            border-color: #22c55e;
+        }
+        
+        .quiz-option.incorrect {
+            background: linear-gradient(135deg, rgba(239, 68, 68, 0.2) 0%, rgba(220, 38, 38, 0.2) 100%);
+            border-color: #ef4444;
+        }
+    </style>
+  <style>@view-transition { navigation: auto; }</style>
+  <script src="/_sdk/data_sdk.js" type="text/javascript"></script>
+ </head>
+ <body class="h-full w-full overflow-auto" style="background-color: #f3f3f3;">
+  <div class="w-full min-h-full"><!-- Landing Page -->
+   <div id="landing-page" class="w-full min-h-full flex flex-col items-center justify-center p-6">
+    <div class="glassmorphism rounded-3xl p-8 max-w-md w-full text-center shadow-2xl">
+     <div class="gradient-bg rounded-full w-24 h-24 mx-auto mb-6 flex items-center justify-center"><i class="fas fa-video text-white text-4xl"></i>
+     </div>
+     <h1 id="main-title" class="text-4xl font-bold mb-3" style="color: #5e22b3;">چشم کارگردان</h1>
+     <p id="subtitle" class="text-lg mb-6 text-gray-700">مسیر تسلط بر زاویه ها</p><button id="flashcard-btn" class="w-full gradient-bg text-white py-4 px-6 rounded-2xl font-semibold mb-4 shadow-lg hover:shadow-xl transition-all transform hover:scale-105"> <i class="fas fa-layer-group ml-2"></i> <span id="flashcard-button-text">فلش‌کارت‌ها</span> </button> <button id="quiz-btn" class="w-full bg-white text-purple-700 py-4 px-6 rounded-2xl font-semibold shadow-lg hover:shadow-xl transition-all transform hover:scale-105 border-2 border-purple-300"> <i class="fas fa-brain ml-2"></i> <span id="quiz-button-text">آزمون سخت</span> </button>
+     <div class="mt-8 pt-6 border-t border-gray-300">
+      <div class="flex justify-center items-center gap-6"><a href="https://www.instagram.com/kazheeart/" target="_blank" rel="noopener noreferrer" class="flex items-center gap-2 text-gray-700 hover:text-purple-600 transition-colors"> <i class="fab fa-instagram text-2xl"></i> <span class="text-sm font-medium">@kazheeart</span> </a> <a href="https://t.me/kazheeart" target="_blank" rel="noopener noreferrer" class="flex items-center gap-2 text-gray-700 hover:text-purple-600 transition-colors"> <i class="fab fa-telegram text-2xl"></i> <span class="text-sm font-medium">@kazheeart</span> </a>
+      </div>
+     </div>
+    </div>
+   </div><!-- Flashcards Page -->
+   <div id="flashcards-page" class="w-full min-h-full p-6 hidden">
+    <div class="max-w-4xl mx-auto">
+     <div class="flex justify-between items-center mb-6"><button id="back-from-flashcards" class="glassmorphism px-4 py-2 rounded-xl text-purple-700 font-semibold"> <i class="fas fa-arrow-right ml-2"></i> بازگشت </button>
+      <h2 class="text-2xl font-bold text-purple-700">فلش‌کارت‌ها</h2>
+     </div>
+     <div id="flashcard-container" class="grid grid-cols-1 md:grid-cols-2 gap-6"><!-- Flashcards will be generated here -->
+     </div>
+     <div class="text-center mt-8 glassmorphism rounded-2xl p-4">
+      <p class="text-sm font-medium text-gray-700 mb-3">kazheeart</p>
+      <div class="flex justify-center items-center gap-6"><a href="https://www.instagram.com/kazheeart/" target="_blank" rel="noopener noreferrer" class="flex items-center gap-2 text-gray-700 hover:text-purple-600 transition-colors"> <i class="fab fa-instagram text-xl"></i> <span class="text-sm font-medium">@kazheeart</span> </a> <a href="https://t.me/kazheeart" target="_blank" rel="noopener noreferrer" class="flex items-center gap-2 text-gray-700 hover:text-purple-600 transition-colors"> <i class="fab fa-telegram text-xl"></i> <span class="text-sm font-medium">@kazheeart</span> </a>
+      </div>
+     </div>
+    </div>
+   </div><!-- Quiz Page -->
+   <div id="quiz-page" class="w-full min-h-full p-6 hidden">
+    <div class="max-w-2xl mx-auto">
+     <div class="flex justify-between items-center mb-6"><button id="back-from-quiz" class="glassmorphism px-4 py-2 rounded-xl text-purple-700 font-semibold"> <i class="fas fa-arrow-right ml-2"></i> بازگشت </button>
+      <h2 class="text-2xl font-bold text-purple-700">آزمون سخت</h2>
+     </div>
+     <div id="quiz-container" class="glassmorphism rounded-3xl p-6 mb-6">
+      <div class="mb-4 flex justify-between items-center"><span id="quiz-progress" class="text-sm font-semibold text-purple-700">سوال 1 از 20</span> <span id="quiz-score" class="text-sm font-semibold text-purple-700">امتیاز: 0</span>
+      </div>
+      <h3 id="quiz-question" class="text-xl font-bold mb-6 text-gray-800"></h3>
+      <div id="quiz-options" class="space-y-3"><!-- Options will be generated here -->
+      </div><button id="next-question" class="w-full gradient-bg text-white py-3 px-6 rounded-xl font-semibold mt-6 hidden"> سوال بعدی <i class="fas fa-arrow-left mr-2"></i> </button>
+     </div>
+     <div id="quiz-result" class="glassmorphism rounded-3xl p-8 text-center hidden">
+      <div class="gradient-bg rounded-full w-20 h-20 mx-auto mb-4 flex items-center justify-center"><i class="fas fa-trophy text-white text-3xl"></i>
+      </div>
+      <h3 class="text-2xl font-bold mb-3 text-purple-700">آزمون تمام شد!</h3>
+      <p id="final-score" class="text-4xl font-bold mb-4 text-purple-600"></p>
+      <p class="text-gray-600 mb-6">از 20 سوال</p><button id="restart-quiz" class="gradient-bg text-white py-3 px-8 rounded-xl font-semibold"> <i class="fas fa-redo ml-2"></i> شروع دوباره </button>
+     </div>
+     <div class="text-center mt-6 glassmorphism rounded-2xl p-4">
+      <p class="text-sm font-medium text-gray-700 mb-3">kazheeart</p>
+      <div class="flex justify-center items-center gap-6"><a href="https://www.instagram.com/kazheeart/" target="_blank" rel="noopener noreferrer" class="flex items-center gap-2 text-gray-700 hover:text-purple-600 transition-colors"> <i class="fab fa-instagram text-xl"></i> <span class="text-sm font-medium">@kazheeart</span> </a> <a href="https://t.me/kazheeart" target="_blank" rel="noopener noreferrer" class="flex items-center gap-2 text-gray-700 hover:text-purple-600 transition-colors"> <i class="fab fa-telegram text-xl"></i> <span class="text-sm font-medium">@kazheeart</span> </a>
+      </div>
+     </div>
+    </div>
+   </div>
+  </div>
+  <script>
+        const defaultConfig = {
+            main_title: "چشم کارگردان",
+            subtitle: "مسیر تسلط بر هوش مصنوعی",
+            flashcard_button: "فلش‌کارت‌ها",
+            quiz_button: "آزمون سخت",
+            primary_color: "#883cf4",
+            secondary_color: "#5e22b3",
+            background_color: "#f3f3f3",
+            text_color: "#374151",
+            surface_color: "#ffffff"
+        };
+
+        const flashcardsData = [
+            {
+                id: 1,
+                title: "High Angle Shot",
+                faTitle: "نمای از بالا",
+                icon: "fa-arrow-down",
+                text: "دوربین بالاتر از سطح چشم سوژه قرار دارد و به پایین نگاه می‌کند.",
+                psych: "القای حس «ضعف»، «آسیب‌پذیری»، «کوچکی» و «تنهایی». سوژه تحت فشار محیط یا سرنوشت است. ما به عنوان بیننده در موضع قدرت هستیم و ممکن است حس ترحم یا قضاوت داشته باشیم.",
+                prompt: "نمای High Angle از یک کودک تنها که روی تاب در زمین با��ی خالی نشسته، رنگ‌های سرد و آبی، سایه‌های بلند، حس تنهایی و انزوا.",
+                gradient: "linear-gradient(135deg, #883cf4 0%, #7c3aed 50%, #6b21a8 100%)"
+            },
+            {
+                id: 2,
+                title: "Low Angle Shot",
+                faTitle: "نمای از پایین",
+                icon: "fa-arrow-up",
+                text: "دوربین پایین‌تر از سطح چشم سوژه قرار دارد و به بالا نگاه می‌کند.",
+                psych: "القای حس «قدرت»، «ابهت»، «قهرمانی» و «تسلط». سوژه بزرگ‌تر از حد معمول دیده می‌شود و بر محیط حکمرانی می‌کند. نگاهی ستایش‌آمیز یا تهدیدآمیز.",
+                prompt: "نمای Low Angle از یک پادشاه با زره جنگی که روی تخت نشسته، نورپردازی دراماتیک از پایین، چ��ره مصمم و قدرتمند، پس‌زمینه کاخ تاریک.",
+                gradient: "linear-gradient(135deg, #9d4edd 0%, #8b5cf6 50%, #7c3aed 100%)"
+            },
+            {
+                id: 3,
+                title: "Eye-Level Shot",
+                faTitle: "نمای هم‌سطح چشم",
+                icon: "fa-eye",
+                text: "دوربین دقیقاً هم‌سطح چشم سوژه است.",
+                psych: "زاویه «برابری»، «صداقت» و «همذات‌پنداری». دیوار دفاعی مخاطب فرو می‌ریزد. ما سوژه را نه قضاوت می‌کنیم (از بالا) و نه ستایش (از پایین)، بلکه مثل یک دوست با او روبرو می‌شویم.",
+                prompt: "نمای Eye-Level از چه��ه خندان و مهربان یک پرستار، نگاه مستقیم به دوربین، نورپردازی نرم و طبیعی، حس اعتماد و آرامش.",
+                gradient: "linear-gradient(135deg, #883cf4 0%, #7c3aed 50%, #6b21a8 100%)"
+            },
+            {
+                id: 4,
+                title: "Shoulder/Hip Level",
+                faTitle: "نمای سطح شانه/کمر",
+                icon: "fa-user-astronaut",
+                text: "دوربین در ارتفاع کمر یا شانه (کمی پایین‌تر از چشم) قرار دارد.",
+                psych: "زاویه محبوب فشن و اکشن. تمرکز روی «استایل»، «لباس» و «حرکت بدن». به سوژه حس «اعتماد به نفس فیزیکی» و «کول بودن» (Coolness) می‌دهد بدون اغراقِ زاویه Low Angle.",
+                prompt: "نمای Hip Level از یک مدل فشن در حال قدم زدن در خیابان شلوغ نیویورک، پالتوی بلند در باد حرکت می‌کند، فوکوس روی حرکت پاها و استایل، سینمایی.",
+                gradient: "linear-gradient(135deg, #9d4edd 0%, #8b5cf6 50%, #7c3aed 100%)"
+            },
+            {
+                id: 5,
+                title: "Worm's Eye View",
+                faTitle: "نمای دید کرم",
+                icon: "fa-bug",
+                text: "دوربین روی زمین خوابیده و با زاویه تند به آسمان نگاه می‌کند.",
+                psych: "تبدیل جهان به «دنیای غول‌ها». درختان و ساختمان‌ها مثل هیولا روی سر بیننده خراب می‌شوند. حس «عجز کامل» در برابر عظمت محیط یا سوژه. دنیایی عجیب و اسطوره‌ای.",
+                prompt: "نمای Worm's Eye از کف جنگل به سمت بالا، تنه درختان غول‌پیکر سکویا که به سمت مرکز آسمان همگرا شده‌اند، نور خورشید از لابلای برگ‌ها، حس عظمت طبیعت.",
+                gradient: "linear-gradient(135deg, #883cf4 0%, #7c3aed 50%, #6b21a8 100%)"
+            },
+            {
+                id: 6,
+                title: "Ground Level Shot",
+                faTitle: "نمای سطح زمین",
+                icon: "fa-shoe-prints",
+                text: "دوربین مماس با زمین است اما افق را می‌بیند (نه آسمان را).",
+                psych: "تمرکز روی «بافت زمین» و «قدم‌ها». ایجاد حس «سرعت»، «تنش» و «تعقیب و گریز». مخاطب حس می‌کند روی زمین کشیده می‌شود.",
+                prompt: "نمای Ground Level از پوتین‌های نظامی سربازان در حال دویدن در گل و لای، فوکوس روی پاشیده شدن قطرات آب و گل به لنز، پس‌زمینه جنگی و تار.",
+                gradient: "linear-gradient(135deg, #9d4edd 0%, #8b5cf6 50%, #7c3aed 100%)"
+            },
+            {
+                id: 7,
+                title: "Bird's Eye View",
+                faTitle: "نمای دید پرنده",
+                icon: "fa-map",
+                text: "زاویه کاملاً عمودی از بالا به پایین (Top-Down).",
+                psych: "نگاه خداگونه و انتزاعی. حذف هویت و احساسات انسانی. تبدیل جهان به «خطوط»، «الگوهای هندسی» و «نظم» (یا هرج‌ومرج جمعی). انسان‌ها تبدیل به نقاط گرافیکی می‌شوند.",
+                prompt: "نمای Bird's Eye از یک چهارراه شلوغ در توکیو، ��ترهای رنگارن�� عابران که ��لگوهای هندسی ساخته‌اند، خط‌کشی‌های سفید خیابان، کاملاً متقارن.",
+                gradient: "linear-gradient(135deg, #883cf4 0%, #7c3aed 50%, #6b21a8 100%)"
+            },
+            {
+                id: 8,
+                title: "Isometric View",
+                faTitle: "نمای ایزومتریک",
+                icon: "fa-cube",
+                text: "زاویه مورب ۴۵ درجه (شبیه بازی‌های استراتژیک و معماری).",
+                psych: "تبدیل جهان به «خانه عروسکی» یا «ماکت». حس «کنترل لذت‌بخش» و «نظم». سوژه‌ها بامزه، کوچک و قابل مدیریت به نظر می‌رسند. فضایی فانتزی و مینیاتوری.",
+                prompt: "نمای Isometric از یک کلبه دنج برش‌خورده (Cutaway)، داخل اتاق نشیمن با جزئیات مینی��توری، شومینه روشن، کتابخانه کوچک، نورپردازی گرم و سه‌بعدی.",
+                gradient: "linear-gradient(135deg, #9d4edd 0%, #8b5cf6 50%, #7c3aed 100%)"
+            },
+            {
+                id: 9,
+                title: "POV (Point of View)",
+                faTitle: "نمای دید شخص اول",
+                icon: "fa-video",
+                text: "دوربین دقیقاً جای چشم کاراکتر می‌نشیند.",
+                psych: "حذف بازیگر و نشاندن بیننده به جای او. قوی‌ترین حس «همذات‌پنداری» یا «وحشت». هر چه سوژه می‌بیند، ما هم می‌بینیم (دستان خودمان، تهدید روبرو).",
+                prompt: "نمای POV از نگاه یک راننده رالی، دستان با دستکش روی فرمان چرمی، جاده تار شده از س��عت بالا، قطرات باران روی شیشه جلو.",
+                gradient: "linear-gradient(135deg, #883cf4 0%, #7c3aed 50%, #6b21a8 100%)"
+            },
+            {
+                id: 10,
+                title: "Dutch Angle",
+                faTitle: "زاویه کج",
+                icon: "fa-redo",
+                text: "کج کردن عمدی دوربین نسبت به خط افق.",
+                psych: "القای حس «جنون»، «آشوب»، «عدم تعادل روانی» و «دلهره». مغز مخاطب گیج می‌شود و می‌فهمد چیزی درست نیست. مناسب کابوس‌ها و لحظات تنش‌زا.",
+                prompt: "نمای Dutch Angle (کج) از راهروی یک تیمارستان متروکه، نور سبز فلورسنت چشمک‌زن، سایه‌های کج و معوج، حس ترس و جنون.",
+                gradient: "linear-gradient(135deg, #9d4edd 0%, #8b5cf6 50%, #7c3aed 100%)"
+            },
+            {
+                id: 11,
+                title: "Over-the-Shoulder (OTS)",
+                faTitle: "نمای پشت شانه",
+                icon: "fa-comments",
+                text: "نگاه به سوژه اصلی از پشت شانه نفر دوم (که تار است).",
+                psych: "استانداردترین نما برای «مکالمه». ایجاد حس «رابطه» و «فاصله». ما ناظر گفتگوی دو نفر هستیم. حضور شانه نفر دوم، به تصویر عمق می‌دهد.",
+                prompt: "نمای OTS از پشت شانه یک کارآگاه (تار)، فوکوس روی چهره مظنون که با استرس عرق کرده و نگاهش را می‌دزدد، اتاق بازجویی تاریک.",
+                gradient: "linear-gradient(135deg, #883cf4 0%, #7c3aed 50%, #6b21a8 100%)"
+            },
+            {
+                id: 12,
+                title: "Front View (Orientation)",
+                faTitle: "دید رو به رو",
+                icon: "fa-user",
+                text: "��وژه کاملاً روبروی دوربین است (تمام رخ).",
+                psych: "نماد «صداقت»، «ارتباط مستقیم» و «بی‌پرده بودن». هیچ چیزی پنهان نیست. سوژه با اعتماد به نفس یا معصومیت کامل با ما روبرو شده است.",
+                prompt: "پرتره تمام رخ (Front View) از یک زن با چشمان آبی خیره، نورپردازی متقارن پروانه‌ای، نگاه نافذ و صادقانه.",
+                gradient: "linear-gradient(135deg, #9d4edd 0%, #8b5cf6 50%, #7c3aed 100%)"
+            },
+            {
+                id: 13,
+                title: "Profile View (Orientation)",
+                faTitle: "نیم‌رخ",
+                icon: "fa-portrait",
+                text: "سوژه کاملاً از پهلو دیده می‌شود (نیم‌رخ).",
+                psych: "حالتی «گرافیکی»، «هنری» و «تحلیلی». تمرکز روی خطوط بینی و پیشانی. سوژه به ما نگاه نمی‌کند، بلکه به گذشته یا آینده خیره شده است (درونی).",
+                prompt: "نمای نیم‌رخ (Profile View) از یک مرد پیر با ریش سفید، کنتراست بالا، نور لبه‌ای (Rim Light) که خطوط صورت را جدا کرده، پس‌زمینه سیاه.",
+                gradient: "linear-gradient(135deg, #883cf4 0%, #7c3aed 50%, #6b21a8 100%)"
+            },
+            {
+                id: 14,
+                title: "Three-Quarter View (Orientation)",
+                faTitle: "سه‌رخ",
+                icon: "fa-user-tie",
+                text: "زاویه‌ای بین تمام‌رخ و نیم‌رخ (سه رخ).",
+                psych: "زاویه «کلاسیک» و «عمق‌دار». حجم صورت به بهترین شکل دیده می‌شود. رایج‌ترین زاویه در نقاشی‌های پرتره و سینما برای زیبایی‌شناسی.",
+                prompt: "پرتره سه رخ (Three-Quarter) از یک دختر جوان با ک��اه کلاسیک، نورپردازی رامبراندی، سایه ملایم روی نیمی از صورت، نقاشی‌گونه.",
+                gradient: "linear-gradient(135deg, #9d4edd 0%, #8b5cf6 50%, #7c3aed 100%)"
+            },
+            {
+                id: 15,
+                title: "Back View (Orientation)",
+                faTitle: "دید از پشت",
+                icon: "fa-user-secret",
+                text: "دوربین پشت سر سوژه است و چهره دیده نمی‌شود.",
+                psych: "حس «رازآلودگی»، «ناشناخته بودن» و «آینده‌نگری». ما کنجکاویم چهره او را ببینیم. معمولاً برای شروع سفر یا ورود به دنیایی جدید استفاده می‌شود.",
+                prompt: "نمای از پشت (Back View) یک قهرمان شنل‌پوش که روبروی دروازه یک شهر وی��ان ایستاده، آسمان طوفانی، حس ��ماسی و رازآلود.",
+                gradient: "linear-gradient(135deg, #883cf4 0%, #7c3aed 50%, #6b21a8 100%)"
+            },
+            {
+                id: 16,
+                title: "Reflection / Mirror Shot",
+                faTitle: "نمای بازتاب",
+                icon: "fa-mirror",
+                text: "دیدن تصویر سوژه در آینه، شیشه یا آب.",
+                psych: "نماد «دوگانگی شخصیت»، «کشمکش درونی» و «پرسش درباره هویت». آینه شکسته یعنی روان از هم پاشیده. دیدن از پشت شیشه یعنی فاصله و حسرت.",
+                prompt: "نمای سینمایی از انعکاس صورت غمگین یک مرد در شیشه پنجره خیس از باران، ترکیب نور چراغ‌های شهر با صورت او، فوکوس روی انعکاس.",
+                gradient: "linear-gradient(135deg, #9d4edd 0%, #8b5cf6 50%, #7c3aed 100%)"
+            }
+        ];
+
+        const allQuizQuestions = [
+            { question: "کدام زاویه به «دنیای غول‌ها» معروف است و بیننده را دچار عجز کامل می‌کند؟", correct: 1, options: ["Low Angle", "Worm's Eye View", "Bird's Eye View", "Ground Level"] },
+            { question: "چرا ترکیب «نمای معرف» (Establishing) با «دید کرم» (Worm's Eye) یک ترکیب سمی و غلط است؟", correct: 2, options: ["چون نور کم است", "چون دوربین کثیف می‌شود", "چون جغرافیا و محیط دیده نمی‌شود (فقط آسمان)", "چون خیلی هنری است"] },
+            { question: "برای القای حس «جنون، عدم تعادل روانی و آشوب»، بهترین تکنیک کدام است؟", correct: 0, options: ["Dutch Angle (زاویه کج)", "POV", "Over-the-Shoulder", "Eye-Level"] },
+            { question: "تفاوت کلیدی بین «Worm's Eye» و «Ground Level» در چیست؟", correct: 1, options: ["هیچ تفاوتی ندارند", "دید کرم به آسمان می‌ن��رد (عظمت) اما سطح زمین به افق (سر��ت/تنش)", "سطح زمین فقط برای حیوانات است", "دید کرم لنز واید می‌خواهد"] },
+            { question: "جهت‌گیری «نیم‌رخ» (Profile View) چه حسی را به تصویر می‌دهد؟", correct: 1, options: ["صداقت محض", "گرافیکی و هنری (تمرکز روی خطوط)", "رازآلودگی", "ترس"] },
+            { question: "کدام نما دیوار چهارم را می‌شکند و مخاطب را شوکه می‌کند؟", correct: 0, options: ["نگاه مستقیم به لنز", "نگاه به افق", "نگاه به پارتنر", "بستن چشم‌ها"] },
+            { question: "زاویه «ایزومتریک» (Isometric) یادآور چه فضایی است؟", correct: 1, options: ["فیلم‌های ترسناک", "خانه عروسکی و بازی‌های استراتژیک (نظم)", "دنیای واقعی", "مستند حیات وحش"] },
+            { question: "چرا نباید از «Bird's Eye View» برای «نمای نزدیک چهره» استفاده کرد؟ (ترکیب سمی)", correct: 2, options: ["چون سایه می‌افتد", "چون بینی بزرگ می‌شود", "چون صورت از بالا دفرمه می‌شود و احساسات دیده نمی‌شود", "چون دوربین می‌لرزد"] },
+            { question: "کدام زاویه «صادقانه‌ترین» برخورد با سوژه است و حس اعتماد ایجاد می‌کند؟", correct: 0, options: ["Eye-Level (هم‌سطح)", "Low Angle", "High Angle", "Dutch Angle"] },
+            { question: "اگر بخواهیم سوژه «مرموز» باشد و حس کنیم به سمت آینده می‌رود، کدام جهت‌گیری مناسب است؟", correct: 1, options: ["Front View", "Back View (از پشت)", "Profile", "Three-Quarter"] },
+            { question: "زاویه «Shoulder/Hip Level» (سطح کمر) معمولاً برای چه ژانری استفاده می‌شود؟", correct: 1, options: ["درام‌های غمگین", "فشن و اکشن (استایل و حرکت)", "مستند علمی", "اخبار"] },
+            { question: "نمای «Over-the-Shoulder» (از روی شانه) چه چیزی را دیکته می‌کند؟", correct: 1, options: ["تنهایی سوژه", "رابطه و تعامل بین دو نفر", "عظمت محیط", "سرعت بالا"] },
+            { question: "وقتی دوربین در موقعیت «High Angle» (بالا) قرار دارد، چه حسی نسبت به سوژه داریم؟", correct: 1, options: ["ترس از او", "ترحم، قضاوت یا حس ضعف سوژه", "برابری", "احترام"] },
+            { question: "نمای «انعکاس در آینه» (Reflection) بهترین ابزار برای نشان دادن چیست؟", correct: 1, options: ["زیبایی چهره", "دوگانگی شخصیت و بحران هویت", "ثروت کاراکتر", "طراحی صحنه"] },
+            { question: "نمای «POV» (اول شخص) چه خطری دارد؟", correct: 1, options: ["ممکن است دوربین بیفتد", "اگر کاراکتر آسیب ببیند، بیننده هم حس درد/وحشت می‌کند", "بازیگر دیالوگ را فراموش کند", "نور کم شود"] },
+            { question: "جهت‌گیری «سه‌رخ» (Three-Quarter) چرا در تاریخ هنر محبوب است؟", correct: 1, options: ["چون گوش‌ها معلوم نیست", "چون هم حجم صورت (بعد) و هم اجزا را کامل نشان می‌دهد", "چون نقاش‌ها تنبل بودند", "چون نور کمتر می‌خواهد"] },
+            { question: "دید پرنده (Bird's Eye) جهان را به چه چیزی تقلیل می‌دهد؟", correct: 1, options: ["احساسات انسانی", "اشکال هندسی و گرافیک (انتزاع)", "داستان‌های دراماتیک", "پرتره‌های شخصی"] },
+            { question: "برای نشان دادن یک «پادشاه قدرتمند»، کدام ترکیب بهتر است؟", correct: 1, options: ["High Angle + Profile", "Low Angle + Front/Three-Quarter", "Bird's Eye + Back View", "Dutch Angle + Close up"] },
+            { question: "جهت‌گیری «تمام رخ» (Front View) در چه مواقعی خطرناک است؟", correct: 1, options: ["وقتی بازیگر زشت است", "وقتی می‌خواهیم رازآلود باشیم (چون همه چیز را لو می‌دهد)", "وقتی نور زیاد است", "وقتی دوربین حرکت می‌کند"] },
+            { question: "اگر بخواهیم روی «استایل راه رفتن» یک کابوی تمرکز کنیم، دوربین را کجا می‌گذاریم؟", correct: 2, options: ["روی چشم (Eye Level)", "روی زمین (Worm's Eye)", "سطح ران/کمر (Hip Level)", "بالای سر (High Angle)"] }
+        ];
+
+        let quizQuestions = [];
+        let currentQuestion = 0;
+        let score = 0;
+        let answered = false;
+
+        function getRandomQuestions() {
+            const shuffled = [...allQuizQuestions].sort(() => Math.random() - 0.5);
+            return shuffled.slice(0, 20);
+        }
+
+        function renderFlashcards() {
+            const container = document.getElementById('flashcard-container');
+            
+            container.innerHTML = flashcardsData.map((card, index) => `
+                <div class="flip-card h-96" data-index="${index}">
+                    <div class="flip-card-inner">
+                        <div class="flip-card-front" style="background: ${card.gradient};">
+                            <i class="fas ${card.icon} text-8xl mb-6"></i>
+                            <h3 class="text-2xl font-bold mb-3 text-center">${card.faTitle}</h3>
+                            <div class="mt-auto text-center">
+                                <p class="text-sm opacity-75">kazheeart</p>
+                            </div>
+                        </div>
+                        <div class="flip-card-back">
+                            <h3 class="text-xl font-bold mb-3 text-purple-700">${card.faTitle}</h3>
+                            <p class="text-gray-700 mb-3 leading-relaxed"><strong>تعریف:</strong> ${card.text}</p>
+                            <p class="text-gray-700 mb-3 leading-relaxed"><strong>روان‌شناسی:</strong> ${card.psych}</p>
+                            <div class="try-box">
+                                <p class="text-sm font-semibold text-purple-700 mb-2">🎬 پرامپت پیشنهادی:</p>
+                                <p class="text-sm text-gray-700 leading-relaxed">${card.prompt}</p>
+                            </div>
+                            <div class="mt-4 text-center">
+                                <p class="text-sm text-gray-500">kazheeart</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            `).join('');
+
+            document.querySelectorAll('.flip-card').forEach(card => {
+                card.addEventListener('click', () => {
+                    card.classList.toggle('flipped');
+                });
+            });
+        }
+
+        function renderQuestion() {
+            const question = quizQuestions[currentQuestion];
+            document.getElementById('quiz-question').textContent = question.question;
+            document.getElementById('quiz-progress').textContent = `سوال ${currentQuestion + 1} از 20`;
+            document.getElementById('quiz-score').textContent = `امتیاز: ${score}`;
+            
+            const optionsContainer = document.getElementById('quiz-options');
+            optionsContainer.innerHTML = question.options.map((option, index) => `
+                <div class="quiz-option glassmorphism p-4 rounded-xl cursor-pointer border-2 border-transparent" data-index="${index}">
+                    <span class="font-semibold">${option}</span>
+                </div>
+            `).join('');
+
+            document.querySelectorAll('.quiz-option').forEach(option => {
+                option.addEventListener('click', () => {
+                    if (answered) return;
+                    
+                    answered = true;
+                    const selectedIndex = parseInt(option.dataset.index);
+                    
+                    if (selectedIndex === question.correct) {
+                        option.classList.add('correct');
+                        score++;
+                        document.getElementById('quiz-score').textContent = `امتیاز: ${score}`;
+                    } else {
+                        option.classList.add('incorrect');
+                        document.querySelector(`.quiz-option[data-index="${question.correct}"]`).classList.add('correct');
+                    }
+                    
+                    document.getElementById('next-question').classList.remove('hidden');
+                });
+            });
+        }
+
+        function nextQuestion() {
+            currentQuestion++;
+            answered = false;
+            document.getElementById('next-question').classList.add('hidden');
+            
+            if (currentQuestion < quizQuestions.length) {
+                renderQuestion();
+            } else {
+                showResults();
+            }
+        }
+
+        function showResults() {
+            document.getElementById('quiz-container').classList.add('hidden');
+            document.getElementById('quiz-result').classList.remove('hidden');
+            document.getElementById('final-score').textContent = `${score} امتیاز`;
+        }
+
+        function restartQuiz() {
+            currentQuestion = 0;
+            score = 0;
+            answered = false;
+            quizQuestions = getRandomQuestions();
+            document.getElementById('quiz-container').classList.remove('hidden');
+            document.getElementById('quiz-result').classList.add('hidden');
+            renderQuestion();
+        }
+
+        async function onConfigChange(config) {
+            const mainTitle = config.main_title || defaultConfig.main_title;
+            const subtitle = config.subtitle || defaultConfig.subtitle;
+            const flashcardButton = config.flashcard_button || defaultConfig.flashcard_button;
+            const quizButton = config.quiz_button || defaultConfig.quiz_button;
+            const primaryColor = config.primary_color || defaultConfig.primary_color;
+            const secondaryColor = config.secondary_color || defaultConfig.secondary_color;
+            const backgroundColor = config.background_color || defaultConfig.background_color;
+            const textColor = config.text_color || defaultConfig.text_color;
+
+            document.getElementById('main-title').textContent = mainTitle;
+            document.getElementById('main-title').style.color = secondaryColor;
+            document.getElementById('subtitle').textContent = subtitle;
+            document.getElementById('flashcard-button-text').textContent = flashcardButton;
+            document.getElementById('quiz-button-text').textContent = quizButton;
+            
+            document.body.style.backgroundColor = backgroundColor;
+            document.body.style.color = textColor;
+
+            const gradientElements = document.querySelectorAll('.gradient-bg');
+            gradientElements.forEach(el => {
+                el.style.background = `linear-gradient(135deg, ${primaryColor} 0%, ${secondaryColor} 100%)`;
+            });
+
+            renderFlashcards();
+        }
+
+        document.getElementById('flashcard-btn').addEventListener('click', () => {
+            document.getElementById('landing-page').classList.add('hidden');
+            document.getElementById('flashcards-page').classList.remove('hidden');
+        });
+
+        document.getElementById('quiz-btn').addEventListener('click', () => {
+            document.getElementById('landing-page').classList.add('hidden');
+            document.getElementById('quiz-page').classList.remove('hidden');
+            quizQuestions = getRandomQuestions();
+            renderQuestion();
+        });
+
+        document.getElementById('back-from-flashcards').addEventListener('click', () => {
+            document.getElementById('flashcards-page').classList.add('hidden');
+            document.getElementById('landing-page').classList.remove('hidden');
+        });
+
+        document.getElementById('back-from-quiz').addEventListener('click', () => {
+            document.getElementById('quiz-page').classList.add('hidden');
+            document.getElementById('landing-page').classList.remove('hidden');
+            currentQuestion = 0;
+            score = 0;
+            answered = false;
+            document.getElementById('quiz-container').classList.remove('hidden');
+            document.getElementById('quiz-result').classList.add('hidden');
+        });
+
+        document.getElementById('next-question').addEventListener('click', nextQuestion);
+        document.getElementById('restart-quiz').addEventListener('click', restartQuiz);
+
+        if (window.elementSdk) {
+            window.elementSdk.init({
+                defaultConfig,
+                onConfigChange,
+                mapToCapabilities: (config) => ({
+                    recolorables: [
+                        {
+                            get: () => config.background_color || defaultConfig.background_color,
+                            set: (value) => {
+                                config.background_color = value;
+                                window.elementSdk.setConfig({ background_color: value });
+                            }
+                        },
+                        {
+                            get: () => config.surface_color || defaultConfig.surface_color,
+                            set: (value) => {
+                                config.surface_color = value;
+                                window.elementSdk.setConfig({ surface_color: value });
+                            }
+                        },
+                        {
+                            get: () => config.text_color || defaultConfig.text_color,
+                            set: (value) => {
+                                config.text_color = value;
+                                window.elementSdk.setConfig({ text_color: value });
+                            }
+                        },
+                        {
+                            get: () => config.primary_color || defaultConfig.primary_color,
+                            set: (value) => {
+                                config.primary_color = value;
+                                window.elementSdk.setConfig({ primary_color: value });
+                            }
+                        },
+                        {
+                            get: () => config.secondary_color || defaultConfig.secondary_color,
+                            set: (value) => {
+                                config.secondary_color = value;
+                                window.elementSdk.setConfig({ secondary_color: value });
+                            }
+                        }
+                    ],
+                    borderables: [],
+                    fontEditable: undefined,
+                    fontSizeable: undefined
+                }),
+                mapToEditPanelValues: (config) => new Map([
+                    ["main_title", config.main_title || defaultConfig.main_title],
+                    ["subtitle", config.subtitle || defaultConfig.subtitle],
+                    ["flashcard_button", config.flashcard_button || defaultConfig.flashcard_button],
+                    ["quiz_button", config.quiz_button || defaultConfig.quiz_button]
+                ])
+            });
+        }
+
+        renderFlashcards();
+    </script>
+ <script>(function(){function c(){var b=a.contentDocument||a.contentWindow.document;if(b){var d=b.createElement('script');d.innerHTML="window.__CF$cv$params={r:'9b27f86dd46d2bb5',t:'MTc2NjQ5NDA3Ny4wMDAwMDA='};var a=document.createElement('script');a.nonce='';a.src='/cdn-cgi/challenge-platform/scripts/jsd/main.js';document.getElementsByTagName('head')[0].appendChild(a);";b.getElementsByTagName('head')[0].appendChild(d)}}if(document.body){var a=document.createElement('iframe');a.height=1;a.width=1;a.style.position='absolute';a.style.top=0;a.style.left=0;a.style.border='none';a.style.visibility='hidden';document.body.appendChild(a);if('loading'!==document.readyState)c();else if(window.addEventListener)document.addEventListener('DOMContentLoaded',c);else{var e=document.onreadystatechange||function(){};document.onreadystatechange=function(b){e(b);'loading'!==document.readyState&&(document.onreadystatechange=e,c())}}}})();</script></body>
+</html>
